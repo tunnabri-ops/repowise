@@ -1627,15 +1627,16 @@ def test_a_yield_fixture_with_a_plain_return_type_types_the_test(tmp_path: Path)
         "    def open(self):\n"
         "        return True\n\n"
         "@pytest.fixture\n"
-        "def shop() -> {annotation}:\n"
+        "def shop(){suffix}:\n"
         "    yield Shop()\n"
     )
-    for label, annotation in [("plain", "Shop"), ("iterator", "Iterator[Shop]")]:
+    cases = [("unannotated", ""), ("plain", " -> Shop"), ("iterator", " -> Iterator[Shop]")]
+    for label, suffix in cases:
         header = "from collections.abc import Iterator\n" if label == "iterator" else ""
         found = _ask(
             tmp_path / label,
             {
-                "conftest.py": header + conftest.format(annotation=annotation),
+                "conftest.py": header + conftest.format(suffix=suffix),
                 "test_a.py": "def test_a(shop):\n    shop.«a»open()\n",
             },
         )
